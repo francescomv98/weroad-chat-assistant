@@ -4,9 +4,9 @@ Context for AI coding agents working on this repo. Read it before changing code.
 
 ## What this is
 
-A chat assistant that lives on WeRoad's trip search page (hiring test, see the brief in the README of
-the test). The user refines the search in natural language; the assistant turns it into structured
-filters, the results list updates, and zero results is never a dead end. Sold-out departures are never shown.
+A chat assistant that lives on WeRoad's trip search page (hiring test, see the brief in `Task_README.md`).
+The user refines the search in natural language; the assistant turns it into structured filters, the
+results list updates, and zero results is never a dead end. Sold-out departures are never shown.
 
 Stack: Python 3, FastAPI, Pydantic v2, Anthropic Claude Haiku 5.5 (default, `LLM_PROVIDER`) or OpenAI gpt-4.1-mini,
 OpenAI text-embedding-3-small for FAQ search, a single static HTML page.
