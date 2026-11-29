@@ -150,12 +150,15 @@ def prices_in(text: str) -> set[int]:
     return {_to_int(m.group(1) or m.group(2)) for m in PRICE_RE.finditer(text)}
 
 
-def trip_names(titles: list[str]) -> list[str]:
+def trip_names(titles: list[str], destinations: list[str] = ()) -> list[str]:
     """Short names the model uses for trips: 'Bali 360°' from 'Bali 360°: Seminyak, ...'.
-    One-word names ('Iceland') are skipped: they're also country names."""
+    One-word names ('Iceland') are skipped: they're also country names. So are names that are just a
+    destination ('Puerto Rico: Rainforest, ...'): the model names the country from the destination list
+    in the prompt ("nearby options include Mexico and Puerto Rico", eval 20261129-143630), not the trip."""
+    countries = {d.lower() for d in destinations}
     names = {t.split(":")[0].strip() for t in titles}
 
-    return sorted(n for n in names if len(n.split()) >= 2)
+    return sorted(n for n in names if len(n.split()) >= 2 and n.lower() not in countries)
 
 
 def readable(tool_outputs: list[str]) -> str:
