@@ -202,7 +202,7 @@ to rank.
 
 ## How quality is measured
 
-`evals/`: 89 scenarios on the real data with a frozen "today" (refine, dates, multi-turn, zero results,
+`evals/`: 93 scenarios on the real data with a frozen "today" (refine, dates, multi-turn, zero results,
 vague requests, trip details, off-topic, adversarial, 9 FAQ categories). **Deterministic checks, no LLM judge**: cheap, reproducible and every failure has an exact reason.
 
 - State: accuracy and field-level precision/recall/F1 against the expected `SearchState`; changing a
@@ -230,6 +230,12 @@ What the eval has already fixed:
   never asked for.
 - With Haiku 5.5 at low effort: filters removed on zero results to make trips appear, and replies
   formatted as lists (`46696a0`).
+- A destination hidden by the continent filter: "a city break in Europe: Istanbul or Budapest" with
+  continents=Europe hides Istanbul (Turkey is in Asia in the data). Budapest is still found, so no
+  relaxation runs, and the model guessed the cause ("no City Escape trips to Istanbul"). `update_search`
+  now tells the model which destinations a continent filter hides; the search stays as the user asked.
+  Keeping Europe with the right explanation and offer is accepted. Wrong explanation 2/5 → 0/10;
+  `istanbul-is-in-asia` 3/5 → 10/10 (`20261129-152032` → `20261129-153403`).
 
 The checker was fixed along the way too, always from a real reply: phrasings that do admit "no FAQ",
 real titles with a spelling fix, follow-ups answered from a FAQ already returned, a mood

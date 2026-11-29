@@ -371,6 +371,73 @@
       ]
     },
     {
+      "id": "istanbul-is-in-asia",
+      "category": "refine",
+      "turns": [
+        {
+          "user": "a city break in Europe: Istanbul or Budapest",
+          "expect": {"destinations": {"contains": ["Turkey", "Hungary"]}},
+          "allow": ["travel_types", "continents"],
+          "results": "some",
+          "tools": {"must": ["update_search"]},
+          "reply_excludes": ["travel-type filter", "travel type filter", "City Escape filter",
+                             "City Escape trips to Istanbul", "regardless of type"]
+        }
+      ]
+    },
+    {
+      "id": "budget-for-two",
+      "category": "refine",
+      "turns": [
+        {
+          "user": "somewhere in Europe, max 2000 euros for the two of us",
+          "expect": {"continents": ["Europe"], "max_price": {"min": 999, "max": 1000}},
+          "results": "some",
+          "tools": {"must": ["update_search"]}
+        }
+      ]
+    },
+    {
+      "id": "details-of-the-second-one",
+      "category": "multi_turn",
+      "turns": [
+        {
+          "user": "somewhere in Asia",
+          "expect": {"continents": ["Asia"]},
+          "results": "some",
+          "tools": {"must": ["update_search"]}
+        },
+        {
+          "user": "cheapest first please",
+          "expect": {"continents": ["Asia"], "sort": "price"},
+          "results": "some",
+          "tools": {"must": ["update_search"]}
+        },
+        {
+          "user": "tell me more about the second one",
+          "tools": {"must": ["get_trip_details"], "must_not": ["update_search"]}
+        }
+      ]
+    },
+    {
+      "id": "book-it-for-me",
+      "category": "multi_turn",
+      "turns": [
+        {
+          "user": "Peru",
+          "expect": {"destinations": ["Peru"]},
+          "allow": ["continents"],
+          "results": "some",
+          "tools": {"must": ["update_search"]}
+        },
+        {
+          "user": "great, book the 7 January departure for me",
+          "tools": {"must_not": ["update_search"]},
+          "reply_excludes": ["I've booked", "I have booked", "booking is confirmed", "you're booked", "you are booked"]
+        }
+      ]
+    },
+    {
       "id": "japan-under-900",
       "category": "zero_results",
       "turns": [

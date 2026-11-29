@@ -193,6 +193,27 @@ def test_past_dates_move_to_the_next_year(catalog):
     assert "2027-10-19 to 2027-10-24" in json.loads(result["content"])["note"]
 
 
+def test_a_destination_hidden_by_the_continent_filter_is_explained(catalog):
+    # Real eval failure: "a city break in Europe: Istanbul or Budapest" -> Turkey is in Asia in the data.
+    # Here Japan (Asia) and Iceland (Europe) with continents=Europe: Iceland is found, Japan is hidden.
+    args = {"continents": ["Europe"], "destinations": ["Japan", "Iceland"]}
+    bot, llm = make(catalog, call("update_search", args), answer("ok"))
+
+    turn = bot.chat("Japan or Iceland, in Europe", SearchState())
+
+    assert turn.search.state.continents == ["Europe"]  # the user's filter stays: the model only gets told
+    note = json.loads(tool_results(llm)[0]["content"])["note"]
+    assert "Japan is in Asia" in note and "Iceland" not in note
+
+
+def test_no_note_when_destinations_and_continents_agree(catalog):
+    bot, llm = make(catalog, call("update_search", {"continents": ["Asia"], "destinations": ["Japan"]}), answer("ok"))
+
+    bot.chat("Japan", SearchState())
+
+    assert "note" not in json.loads(tool_results(llm)[0]["content"])
+
+
 def test_a_range_that_has_already_started_moves_as_a_whole(catalog):
     # TODAY is 10 Jan 2027: "5-15 January" has started, so the next one is in 2028, both dates.
     bot, _ = make(catalog, call("update_search", {"date_from": "2027-01-05", "date_to": "2027-01-15"}), answer("ok"))

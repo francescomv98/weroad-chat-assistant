@@ -134,13 +134,36 @@ class Assistant:
 
         data.update(args)
         new_state = SearchState.model_validate(data)
-        new_state, note = self._move_past_dates(new_state, args)
+        new_state, dates_note = self._move_past_dates(new_state, args)
         resp = service.search(new_state, self.catalog, self._today())
         summary = summarise_for_model(resp)
-        if note:
-            summary["note"] = note
+        notes = [n for n in (dates_note, self._destinations_outside_continents(new_state)) if n]
+        if notes:
+            summary["note"] = " ".join(notes)
 
         return new_state, summary
+
+    def _destinations_outside_continents(self, state: SearchState) -> str | None:
+        """"A city break in Europe: Istanbul or Budapest": in the catalogue Turkey is in Asia, so
+        continents=["Europe"] silently hides Istanbul. The search still finds Budapest, so no relaxation
+        runs, and the model guessed the wrong cause ("no City Escape trips to Istanbul", eval
+        20261129-152032). The search is left as the user asked; the model is told the real reason."""
+        if not (state.continents and state.destinations):
+            return None
+        chosen = {c.lower() for c in state.continents}
+        continent_of = {t.destination.lower(): t.continent for t in self.catalog.trips if t.continent}
+        outside = [
+            f"{d} is in {continent_of[d.lower()]}"
+            for d in state.destinations
+            if d.lower() in continent_of and continent_of[d.lower()].lower() not in chosen
+        ]
+        if not outside:
+            return None
+        return (
+            f"In WeRoad's catalogue {', '.join(outside)}, so the continents filter "
+            f"({', '.join(state.continents)}) hides those destinations. Tell the user this is why, and "
+            "offer to remove the continents filter."
+        )
 
     def _move_past_dates(self, state: SearchState, args: dict) -> tuple[SearchState, str | None]:
         """Models often resolve "19-24 October" to a date that has already passed: the search then
