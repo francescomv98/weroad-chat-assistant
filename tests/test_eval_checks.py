@@ -41,6 +41,18 @@ def test_invented_prices_and_trips():
     ]
 
 
+def test_a_destination_named_like_its_trip_is_not_an_invented_trip():
+    """Real reply, eval 20261129-143630 (peru-zero-results-cleared-then-cuba, turn 4): the trip is
+    "Puerto Rico: Rainforest, ...", but here the model names the country, from the destination list."""
+    catalog = get_catalog()
+    names = checks.trip_names([t.title for t in catalog.trips], catalog.destinations)
+    reply = ("I don't have Cuba as a destination in WeRoad's search, so there are no Cuba trips to show. Nearby "
+             "options in the Americas include Dominican Republic, Puerto Rico, Mexico, Costa Rica and Guatemala.")
+
+    assert "Puerto Rico" not in names and "Bali 360°" in names
+    assert checks.invented_facts(reply, "", "is there anything in Cuba?", names) == []
+
+
 def test_the_gap_between_a_price_and_the_users_budget_is_not_invented():
     # Real reply, eval 20261126-134314 (faq-in-search-peru, turn 3): 2189 - 2000 = 189.
     grounded = checks.readable([json.dumps({

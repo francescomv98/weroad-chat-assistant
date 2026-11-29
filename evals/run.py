@@ -345,7 +345,7 @@ def main() -> None:
     assistant_module.settings = Settings(turn_log_path=str(out_dir / "assistant_log.jsonl"))
 
     catalog = get_catalog()
-    names = checks.trip_names([t.title for t in catalog.trips])
+    names = checks.trip_names([t.title for t in catalog.trips], catalog.destinations)
     # Everything that really exists: a trip-like title found nowhere in here was made up.
     catalog_text = " ".join([t.search_blob for t in catalog.trips] + catalog.travel_types
                             + catalog.destinations + [f.title for f in catalog.faqs])
