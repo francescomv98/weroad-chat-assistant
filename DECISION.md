@@ -202,7 +202,7 @@ to rank.
 
 ## How quality is measured
 
-`evals/`: 84 scenarios on the real data with a frozen "today" (refine, dates, multi-turn, zero results,
+`evals/`: 86 scenarios on the real data with a frozen "today" (refine, dates, multi-turn, zero results,
 vague requests, trip details, off-topic, adversarial, 9 FAQ categories). **Deterministic checks, no LLM judge**: cheap, reproducible and every failure has an exact reason.
 
 - State: accuracy and field-level precision/recall/F1 against the expected `SearchState`; changing a
