@@ -4,9 +4,9 @@ Context for AI coding agents working on this repo. Read it before changing code.
 
 ## What this is
 
-A chat assistant that lives on WeRoad's trip search page (hiring test, see the brief in the README of
-the test). The user refines the search in natural language; the assistant turns it into structured
-filters, the results list updates, and zero results is never a dead end. Sold-out departures are never shown.
+A chat assistant that lives on WeRoad's trip search page (hiring test, see the brief in `Task_README.md`).
+The user refines the search in natural language; the assistant turns it into structured filters, the
+results list updates, and zero results is never a dead end. Sold-out departures are never shown.
 
 Stack: Python 3, FastAPI, Pydantic v2, Anthropic Claude Haiku 5.5 (default, `LLM_PROVIDER`) or OpenAI gpt-4.1-mini,
 OpenAI text-embedding-3-small for FAQ search, a single static HTML page.
@@ -69,7 +69,7 @@ app/faq_ingest.py     ingestion: embeds the FAQs once into samples/faq_vectors.j
 app/llm.py            LLMClient protocol, OpenAI and Anthropic clients, prices and cost estimate
 app/fake_llm.py       LLM_PROVIDER=fake: waits like a real call, calls nothing; only for evals/load.py
 app/tracing.py        optional Langfuse traces (one per turn) and eval scores; no-op without keys, off in tests
-app/main.py           FastAPI: /api/search, /api/chat, /api/chat/{id}/reset, /api/meta, /; startup warm-up
+app/main.py           FastAPI: /api/search, /api/chat, /api/chat/{id}/reset, /api/meta, /, /static; startup warm-up
 evals/                scenarios.json, deterministic checks, run.py -> evals/results/<timestamp>/; load.py
 tests/                pytest; the LLM is always a FakeLLM, embeddings a fake_embed;
                       test_invariants.py checks the business rules on random searches

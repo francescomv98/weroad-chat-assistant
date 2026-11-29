@@ -180,7 +180,7 @@ venv\Scripts\python.exe -m evals.load                       # load test with a f
 - **Tests** never call an API. `tests/test_invariants.py` checks the business rules on 400 random
   searches over the real data: every result bookable and within every filter, zero results never a
   dead end.
-- **The eval** (`evals/`) runs 84 scenarios on the real data with a frozen date: refinements, dates,
+- **The eval** (`evals/`) runs 93 scenarios on the real data with a frozen date: refinements, dates,
   multi-turn, zero results, vague requests, FAQs in several languages, adversarial messages. Checks are
   deterministic (search state, tools called, invented prices or trips), no LLM judge. Each run writes
   `evals/results/<timestamp>/report.md`, with a "What went wrong" section to read by hand.
